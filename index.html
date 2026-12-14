@@ -352,6 +352,15 @@ document.addEventListener('keydown', (e) => { if (cur < 0) return; if (e.key ===
 
 render();
 
+(async () => {
+  try {
+    const r = await fetch('feed.json', { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d && Array.isArray(d.items) && d.items.length && String(d.updatedAt || '') >= String(feed.updatedAt || '')) { feed = d; render(); }
+  } catch (e) {}
+})();
+
 }
 </script>
 </body>
