@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viral Radar Player</title>
+<meta name="claude:search" content="Viral Radar is a dark video wall of the most-viewed posts on X and Instagram from the past two weeks, each with at least 500K views. A switch flips between AI video (AIFilm, AI Video, Seedance, Higgsfield, HappyWan) and traditional non-AI ads. Bright colour tiles show rank and views; you filter by platform and tag or brand, sort, search, and play each video in a pop-up player on the page. Key takeaways sum up the trends at the bottom.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121216;--ink:#f4f4f6;--mute:#a4a4b0;--line:#2c2c36;--card:#1b1b22;--acc:#ffd23f}
+body.ads{--acc:#7ad3ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-block:22px 10px}
+.brand{font-weight:800;font-size:26px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.sw{display:flex;align-items:center;gap:12px}
+.sw span{font-size:15px;font-weight:700;color:var(--mute);cursor:pointer}
+.sw span.on{color:var(--acc)}
+.tog{width:68px;height:38px;border-radius:999px;border:0;background:var(--acc);padding:4px;cursor:pointer;display:flex}
+.tog i{width:30px;height:30px;border-radius:999px;background:var(--bg);display:block;transition:transform .2s}
+body.ads .tog i{transform:translateX(30px)}
+.fresh{font-size:13px;color:var(--mute)}
+</style>
+<header class="wrap top">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="14" cy="14" r="2.6" fill="var(--acc)"/></svg>Viral Radar</div>
+  <div class="sw">
+    <span id="l-ai" class="on">AI video</span>
+    <button class="tog" id="tog" role="switch" aria-checked="false" aria-label="Show non-AI ads"><i></i></button>
+    <span id="l-ads">Non-AI ads</span>
+  </div>
+</header>
+
+<style>
+.hero{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:flex-end;justify-content:space-between;padding-block:8px 18px;border-bottom:1px solid var(--line)}
+.hero h1{margin:0;font-weight:800;font-size:clamp(28px,4.2vw,46px);line-height:1.05;letter-spacing:-.025em;max-width:24ch}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.figs{display:flex;gap:28px;flex-wrap:wrap}
+.figs b{display:block;font-size:30px;font-weight:800;line-height:1;color:var(--acc)}
+.figs span{font-size:13px;color:var(--mute)}
+</style>
+<section class="wrap hero">
+  <div>
+    <div class="fresh" id="kick"></div>
+    <h1 id="title">Most viral AI video, last 14 days</h1>
+  </div>
+  <div class="figs" id="figs"></div>
+</section>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:18px 10px}
+.btn{border:1px solid var(--line);background:transparent;border-radius:10px;padding:0 14px;min-height:42px;font-size:14px;font-weight:700;cursor:pointer}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vr{width:1px;height:28px;background:var(--line);margin-inline:4px}
+select.btn{appearance:auto;background:var(--bg)}
+.search{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:18px}
+.tags .btn{min-height:36px;border-radius:999px;font-size:13px}
+.tags[hidden]{display:none}
+.tags .promo{border-style:dashed}
+.tags .promo[aria-pressed=true]{background:transparent;color:var(--ink);border-color:var(--acc)}
+</style>
+<section class="wrap">
+  <div class="ctrl">
+    <div id="plat" style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Platform"></div>
+    <span class="vr" aria-hidden="true"></span>
+    <label class="fresh" for="sort">Sort</label>
+    <select id="sort" class="btn"><option value="views">Most views</option><option value="date">Newest</option><option value="likes">Most likes</option></select>
+    <input id="q" class="search" type="search" placeholder="Search captions, handles, tools, brands" aria-label="Search">
+  </div>
+  <div class="tags" id="tags" role="group" aria-label="Tag filter"></div>
+</section>
+
+<style>
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:22px 16px;list-style:none;margin:0;padding:0}
+.card button.open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:10px;width:100%;border-radius:14px}
+.card button.open:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.tile{aspect-ratio:4/5;border-radius:14px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:14px;color:#121216;transition:transform .15s}
+.tile img.th{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.tile>*:not(.th){position:relative;z-index:1}
+.tile.has::after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(to bottom,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 50%,rgba(0,0,0,.82) 100%)}
+.tile.has{color:#fff}
+.tile.has .vw small{opacity:.85}
+.card button.open:hover .tile{transform:translateY(-3px)}
+.tile .hd{display:flex;justify-content:space-between;align-items:center}
+.pf{background:#121216;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:3px 8px}
+.igo{position:absolute;bottom:62px;left:14px;background:rgba(18,18,22,.85);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:2px 6px}
+.rk{font-size:15px;font-weight:800}
+.play{align-self:center;width:52px;height:52px;border-radius:999px;background:rgba(18,18,22,.88);display:grid;place-items:center}
+.vw{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.vw small{display:block;font-size:12px;font-weight:700;letter-spacing:0;margin-top:4px;opacity:.75}
+.tile .new{position:absolute;top:44px;left:14px;background:#121216;color:var(--acc);font-size:11px;font-weight:800;border-radius:4px;padding:2px 6px}
+.who{font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.who span{color:var(--mute);font-weight:500;font-size:13px;flex:none}
+.cap{font-size:14px;color:#c9c9d3;line-height:1.4;margin:0}
+.tg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;font-weight:700;color:var(--acc)}
+.empty{padding:48px 0;color:var(--mute);text-align:center}
+@media(max-width:600px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.vw{font-size:24px}.tile{padding:10px}.play{width:40px;height:40px}.new{top:38px;left:10px}}
+</style>
+<main class="wrap">
+  <ol class="wall" id="wall"></ol>
+  <p class="empty" id="empty" hidden>No videos match these filters.</p>
+</main>
+
+<style>
+.share{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;border-top:1px solid var(--line);margin-top:34px;padding-block:18px}
+.share>strong{font-size:14px}
+.share div{display:flex;align-items:center;gap:8px;font-size:14px}
+.share i{display:block;height:10px;background:var(--acc);border-radius:4px}
+.share em{font-style:normal;color:var(--mute)}
+</style>
+<section class="wrap"><div class="share" id="share"></div></section>
+
+<style>
+.kt{background:var(--acc);color:#121216;margin-top:8px;transition:background .25s}
+.kt .wrap{padding-block:34px 40px;display:grid;gap:20px}
+.kt h2{margin:0;font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.kt .lead{font-size:clamp(18px,2vw,22px);font-weight:700;margin:0;max-width:52ch;line-height:1.3}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px;list-style:none;margin:0;padding:0}
+.kgrid li{border-top:3px solid #121216;padding-top:12px;font-size:16px;line-height:1.45}
+.kgrid b{display:block;font-size:18px;margin-bottom:4px}
+.foot{font-size:13px;color:var(--mute);padding-block:22px 44px;display:grid;gap:6px}
+</style>
+<section class="kt" aria-labelledby="kt-h">
+  <div class="wrap">
+    <h2 id="kt-h">Key takeaways</h2>
+    <p class="lead" id="lead"></p>
+    <ul class="kgrid" id="takeaways"></ul>
+  </div>
+</section>
+<footer class="wrap foot">
+  <div>Videos posted in the last 14 days with at least 500K views. AI side: posts tagged or captioned AIFilm, AI Video, Seedance, Higgsfield or HappyWan; posts that only promote a platform or tool (launches, offers, partnerships) are hidden unless you show them. Non-AI side: brand commercials, campaigns and PSAs, plus posts sharing them. Views are shown as X and Instagram report them; Instagram rounds its counts. Thumbnails load from X and Instagram; tap a tile to play it here. A few Instagram reels are blocked from playing outside Instagram and are marked on their tiles.</div>
+  <div id="fresh">Collected by Claude browsing X search and Instagram tag and profile pages.</div>
+</footer>
+
+
+<style>
+.pl{position:fixed;inset:0;z-index:50;background:rgba(8,8,11,.92);display:none;align-items:center;justify-content:center;padding:clamp(10px,3vw,32px)}
+.pl.open{display:flex}
+.box{width:min(1100px,100%);max-height:100%;display:grid;grid-template-columns:minmax(0,auto) minmax(260px,340px);gap:24px;align-items:start;overflow:auto}
+.stage{background:#000;border-radius:14px;overflow:hidden;display:grid;place-items:center;min-height:300px}
+.stage iframe{border:0;display:block;background:#000}
+.side{display:grid;gap:12px;align-content:start}
+.side .who{font-size:16px}
+.side .vw{font-size:44px;color:var(--acc)}
+.side .vw small{color:var(--mute);opacity:1}
+.side .cap{font-size:16px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav button,.nav a{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 16px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.nav .x{margin-left:auto}
+.hint{font-size:12px;color:var(--mute)}
+.igonly{position:relative;width:min(420px,92vw);aspect-ratio:9/16;max-height:80vh;display:grid;place-items:end center;background:#1b1b22}
+.igonly img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+.igmsg{position:relative;padding:22px;display:grid;gap:12px;text-align:center;font-size:15px;line-height:1.4}
+.igmsg p{margin:0}
+.igmsg button{border:0;background:var(--acc);color:#121216;border-radius:10px;min-height:44px;padding:0 18px;font-weight:800;cursor:pointer;justify-self:center}
+@media(max-width:820px){.box{grid-template-columns:minmax(0,1fr)}.side .vw{font-size:32px}}
+</style>
+<div class="pl" id="pl" role="dialog" aria-modal="true" aria-label="Video player">
+  <div class="box">
+    <div class="stage" id="stage"></div>
+    <div class="side">
+      <div class="nav"><button id="prev" aria-label="Previous video">← Prev</button><button id="next" aria-label="Next video">Next →</button><button class="x" id="close" aria-label="Close player">Close</button></div>
+      <div class="fresh" id="p-rank"></div>
+      <div class="who" id="p-who"></div>
+      <div class="vw" id="p-views"></div>
+      <p class="cap" id="p-cap"></p>
+      <div class="tg" id="p-tags"></div>
+      <div class="hint">Plays through the official X or Instagram player. Arrow keys move between videos; Esc closes. If a video stays blank, <a id="p-link" href="#" target="_blank" rel="noopener" style="color:var(--acc)">open the post</a>.</div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="seed">{"updatedAt": "2026-12-14T13:05:00-06:00", "windowStart": "2026-11-30", "windowEnd": "2026-12-14", "minViews": 500000, "digest": {"ai": {"headline": "Seedance is the creator favourite on X, and cinematic AI shorts own Instagram", "notes": [["Seedance leads creators", "7 of the 21 creator posts name Seedance, mostly fan remakes of One Punch Man, GTA, Resident Evil and Superman."], ["AI film goes cinematic", "All six Instagram hits are short films, series or film-look pieces, led by a 25.3M-view short about a girlfriend who leaves Earth."], ["HappyWan: loud launch, early uptake", "12 of the 17 hidden platform promos push Alibaba’s HappyWan; 4 creator posts already use it."]]}, "ads": {"headline": "Apple’s Shot on iPhone × Palace series and a hockey PSA lead the ad conversation", "notes": [["Apple × Palace", "Seven Shot on iPhone reels cleared 2M views each on Instagram in two weeks."], ["Controversy travels", "The SKIMS advent calendar and Universal’s Harry Potter spot spread fastest through reaction posts on X."], ["Sports anthems", "The Big Ten “Maps” spot became a fan-edit and live-performance moment around championship week."]]}}, "items": [{"id": "x-2130679957672415591", "mode": "ai", "platform": "X", "handle": "@jasondainter", "url": "https://x.com/jasondainter/status/2130679957672415591", "date": "2026-12-09", "views": 8586120, "likes": 8580, "caption": "“Every new technology was once the enemy.” Midjourney v8.2 + Nano Banana Pro stills, animated in Seedance", "tags": ["Seedance"], "tools": ["Seedance", "Midjourney", "Nano Banana"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2130420122909130752/img/2uGjceK5xRpgX9Dk.jpg?name=small", "kind": "creator"}, {"id": "x-2127744773557785019", "mode": "ai", "platform": "X", "handle": "@MrAnimer_X", "url": "https://x.com/MrAnimer_X/status/2127744773557785019", "date": "2026-12-01", "views": 6609244, "likes": 17163, "caption": "Seedance 2.0 comedy short pushing a cheaper Seedance front-end", "tags": ["Seedance"], "tools": ["Seedance"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2127647068387004416/img/Jg7sE_Gkook7EJa2.jpg?name=small", "kind": "promo"}, {"id": "x-2131743343185113327", "mode": "ai", "platform": "X", "handle": "@ykszs017", "url": "https://x.com/ykszs017/status/2131743343185113327", "date": "2026-12-12", "views": 5577510, "likes": 13593, "caption": "One Piece’s Battle of Marineford as a live-action remake, made with Higgsfield", "tags": ["Higgsfield"], "tools": ["Higgsfield"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2131742158164205568/img/Q5IKoKFbJNi7ChEz.jpg?name=small", "kind": "creator"}, {"id": "x-2130303363220935127", "mode": "ai", "platform": "X", "handle": "@Flovaai", "url": "https://x.com/Flovaai/status/2130303363220935127", "date": "2026-12-08", "views": 4300256, "likes": 5282, "caption": "Music videos and choreography generated with HappyWan on Flova", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2130303302168608768/img/QqTl3WPXvwQtB4F6.jpg?name=small", "kind": "promo"}, {"id": "x-2131148750114681165", "mode": "ai", "platform": "X", "handle": "@xIrissy", "url": "https://x.com/xIrissy/status/2131148750114681165", "date": "2026-12-10", "views": 4106106, "likes": 5476, "caption": "AI creature fight that levels a whole city in one take", "tags": ["HappyWan"], "tools": ["HappyWan", "Nano Banana"], "approx": false, "thumb": "https://pbs.twimg.com/media/HZNcAa6a0AAOYcc.jpg?name=small", "kind": "creator"}, {"id": "x-2130299435532136706", "mode": "ai", "platform": "X", "handle": "@Flovaai", "url": "https://x.com/Flovaai/status/2130299435532136706", "date": "2026-12-08", "views": 3953222, "likes": 9171, "caption": "“Girl Group Choreographer” dance clips made with HappyWan", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2130298980571787264/img/eElGc7PmKUhuNZwm.jpg?name=small", "kind": "promo"}, {"id": "x-2129366841030328730", "mode": "ai", "platform": "X", "handle": "@EHuanglu", "url": "https://x.com/EHuanglu/status/2129366841030328730", "date": "2026-12-06", "views": 3554929, "likes": 15187, "caption": "“A new AI video model did this in one shot”", "tags": ["AI Video"], "tools": [], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2129364339929083904/img/8J6-1aPlFqQFgYnB.jpg?name=small", "kind": "creator"}, {"id": "x-2129968179116113926", "mode": "ai", "platform": "X", "handle": "@HappyWanAI", "url": "https://x.com/HappyWanAI/status/2129968179116113926", "date": "2026-12-07", "views": 3252939, "likes": 2920, "caption": "Launch film: HappyWan, Alibaba’s video model with 45-second single generations", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2129967251503935488/img/fsAesXlqG4TEcCur.jpg?name=small", "kind": "promo"}, {"id": "x-2129525628324254183", "mode": "ai", "platform": "X", "handle": "@xmliisu", "url": "https://x.com/xmliisu/status/2129525628324254183", "date": "2026-12-06", "views": 3024664, "likes": 13558, "caption": "“One Punch Baby” AI animation, pitched as better than Disney", "tags": ["Seedance"], "tools": ["Seedance"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2129525296890253313/img/f1jUQEjqMkHobk2T.jpg?name=small", "kind": "creator"}, {"id": "x-2131111323526160796", "mode": "ai", "platform": "X", "handle": "@YaseenK7212", "url": "https://x.com/YaseenK7212/status/2131111323526160796", "date": "2026-12-10", "views": 2283941, "likes": 4810, "caption": "Superman vs Doctor Manhattan fight, made with Seedance 2.5 + HappyWan", "tags": ["Seedance", "HappyWan"], "tools": ["Seedance", "HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2131111265288269824/img/KweIwi5vyLLV_4iG.jpg?name=small", "kind": "creator"}, {"id": "x-2129889868847440033", "mode": "ai", "platform": "X", "handle": "@Xmbluee", "url": "https://x.com/Xmbluee/status/2129889868847440033", "date": "2026-12-07", "views": 2174092, "likes": 23331, "caption": "GTA fan film with Michael, Franklin and Trevor", "tags": ["Seedance"], "tools": ["Seedance"], "approx": false, "thumb": "https://pbs.twimg.com/media/HY7jMHxXMAA1LcL.jpg?name=small", "kind": "creator"}, {"id": "x-2132317680632009024", "mode": "ai", "platform": "X", "handle": "@adilinthewild", "url": "https://x.com/adilinthewild/status/2132317680632009024", "date": "2026-12-14", "views": 2103591, "likes": 22418, "caption": "Manga panels turned into anime in 6 minutes: GPT-6.3 Astra + Higgsfield Kling 4.5 Preview", "tags": ["Higgsfield"], "tools": ["Higgsfield", "Kling", "GPT-6.3 Astra"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2132317187860013057/img/76cX8EnMcNP6u9qc.jpg?name=small", "kind": "creator"}, {"id": "x-2129964158141775933", "mode": "ai", "platform": "X", "handle": "@higgsfield", "url": "https://x.com/higgsfield/status/2129964158141775933", "date": "2026-12-07", "views": 2014100, "likes": 2603, "caption": "Higgsfield launches HappyWan, debuting at #1 on Higgsfield Arena", "tags": ["AI Video", "Higgsfield", "HappyWan"], "tools": ["HappyWan", "Higgsfield"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2129960363202605056/img/0zMgWgX-svTm4FEF.jpg?name=small", "kind": "promo"}, {"id": "x-2127476099420692495", "mode": "ai", "platform": "X", "handle": "@HyperFrames_", "url": "https://x.com/HyperFrames_/status/2127476099420692495", "date": "2026-11-30", "views": 1512678, "likes": 1360, "caption": "HyperFrames demo: agentic AI video editing", "tags": ["AI Video"], "tools": [], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2127469870426329088/img/rxZUBOPoGzBjqs29.jpg?name=small", "kind": "promo"}, {"id": "x-2129061210721268096", "mode": "ai", "platform": "X", "handle": "@rasjawa", "url": "https://x.com/rasjawa/status/2129061210721268096", "date": "2026-12-05", "views": 1374156, "likes": 16586, "caption": "“Thirsty Runner” parts 4 and 5, a Seedance comedy series", "tags": ["Seedance"], "tools": ["Seedance"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2129061032383729664/img/fxvZXAq5nVn2V6V_.jpg?name=small", "kind": "creator"}, {"id": "x-2130313808937955470", "mode": "ai", "platform": "X", "handle": "@Buzzy_now_AI", "url": "https://x.com/Buzzy_now_AI/status/2130313808937955470", "date": "2026-12-08", "views": 1322414, "likes": 1145, "caption": "HappyWan goes unlimited on Buzzy: 45 seconds, 70 inputs", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2130313455811108864/img/QdIwWHU9FaUQJTeU.jpg?name=small", "kind": "promo"}, {"id": "x-2130250153298997579", "mode": "ai", "platform": "X", "handle": "@renoiseaijp", "url": "https://x.com/renoiseaijp/status/2130250153298997579", "date": "2026-12-08", "views": 1163303, "likes": 867, "caption": "Renoise cuts HappyWan pricing again after a demand spike", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2130246493106040833/img/0gDwSD5v2dq2Eg--.jpg?name=small", "kind": "promo"}, {"id": "x-2131014648287867190", "mode": "ai", "platform": "X", "handle": "@Flovaai", "url": "https://x.com/Flovaai/status/2131014648287867190", "date": "2026-12-10", "views": 1108764, "likes": 5770, "caption": "Nano Banana 3 × HappyWan combo lands on Flova", "tags": ["HappyWan"], "tools": ["HappyWan", "Nano Banana"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2131013292676313089/img/gvRfr-UxXQsBMMeY.jpg?name=small", "kind": "promo"}, {"id": "x-2127358638930919712", "mode": "ai", "platform": "X", "handle": "@Arminn_Ai", "url": "https://x.com/Arminn_Ai/status/2127358638930919712", "date": "2026-11-30", "views": 1064306, "likes": 11323, "caption": "“Just another normal day for Leon Kennedy”: Resident Evil 4 made with Seedance", "tags": ["Seedance"], "tools": ["Seedance"], "approx": false, "thumb": "https://pbs.twimg.com/media/HYXlZpxXUAAewKW.jpg?name=small", "kind": "creator"}, {"id": "x-2131233792627220755", "mode": "ai", "platform": "X", "handle": "@Flovaai", "url": "https://x.com/Flovaai/status/2131233792627220755", "date": "2026-12-11", "views": 1012407, "likes": 15058, "caption": "Christmas offer: unlimited HappyWan for Flova members", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2131233521964662784/img/zSIyys-WF0DL1Yl2.jpg?name=small", "kind": "promo"}, {"id": "x-2130682660666360291", "mode": "ai", "platform": "X", "handle": "@Flovaai", "url": "https://x.com/Flovaai/status/2130682660666360291", "date": "2026-12-09", "views": 960395, "likes": 20608, "caption": "Flova × HappyWan members-only unlimited offer", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2130682529816670208/img/83WOSYEbkMtaJn5a.jpg?name=small", "kind": "promo"}, {"id": "x-2129647263010222242", "mode": "ai", "platform": "X", "handle": "@everestchris6", "url": "https://x.com/everestchris6/status/2129647263010222242", "date": "2026-12-06", "views": 949688, "likes": 17271, "caption": "“The AI apocalypse”, made with Seedance 2.5", "tags": ["Seedance"], "tools": ["Seedance"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2129647080130203648/img/2CSQiOKxJq_Y-bMt.jpg?name=small", "kind": "creator"}, {"id": "x-2129974541787271256", "mode": "ai", "platform": "X", "handle": "@HeyGenMCP", "url": "https://x.com/HeyGenMCP/status/2129974541787271256", "date": "2026-12-07", "views": 883889, "likes": 1582, "caption": "HappyWan goes live in HeyGen MCP, up to 45 seconds per video", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2129974499835834368/img/qxIXBMkoEPkf0E78.jpg?name=small", "kind": "promo"}, {"id": "x-2127798506748334341", "mode": "ai", "platform": "X", "handle": "@Kling_ai", "url": "https://x.com/Kling_ai/status/2127798506748334341", "date": "2026-12-01", "views": 879809, "likes": 2984, "caption": "Kling AI partners with Dolby on AI video picture quality", "tags": ["AI Video"], "tools": ["Kling"], "approx": false, "thumb": "https://pbs.twimg.com/media/HYcz0KhaEAAUkHn.jpg?name=small", "kind": "promo"}, {"id": "x-2131705089270100352", "mode": "ai", "platform": "X", "handle": "@ozansihay", "url": "https://x.com/ozansihay/status/2131705089270100352", "date": "2026-12-12", "views": 850786, "likes": 2063, "caption": "A 5-episode 1980s Turkish sitcom written by Astra 6.3 and rendered with HappyWan", "tags": ["HappyWan"], "tools": ["HappyWan", "GPT-6.3 Astra"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2131704849204985857/img/dJajNILsbSv2nu-o.jpg?name=small", "kind": "creator"}, {"id": "x-2132163034894458908", "mode": "ai", "platform": "X", "handle": "@atillayurtseven", "url": "https://x.com/atillayurtseven/status/2132163034894458908", "date": "2026-12-13", "views": 731586, "likes": 6265, "caption": "Gandalf rolls 100,000 with two dice: a HappyWan comedy bit", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2132162618269777920/img/avKS4YbJ052zqlhC.jpg?name=small", "kind": "creator"}, {"id": "x-2129970463929671707", "mode": "ai", "platform": "X", "handle": "@magnific", "url": "https://x.com/magnific/status/2129970463929671707", "date": "2026-12-07", "views": 628672, "likes": 2603, "caption": "Magnific adds HappyWan, powered by Alibaba Cloud", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2129970396669911040/img/72ipieB89BZFMyG1.jpg?name=small", "kind": "promo"}, {"id": "x-2131256891632431333", "mode": "ai", "platform": "X", "handle": "@Clinton22Roach", "url": "https://x.com/Clinton22Roach/status/2131256891632431333", "date": "2026-12-11", "views": 626973, "likes": 8535, "caption": "A short AI video made as a birthday tribute", "tags": ["AI Video"], "tools": [], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2131256268551831552/img/JHnnPs61wciihBnv.jpg?name=small", "kind": "creator"}, {"id": "x-2131690185763197039", "mode": "ai", "platform": "X", "handle": "@Flovaai", "url": "https://x.com/Flovaai/status/2131690185763197039", "date": "2026-12-12", "views": 614551, "likes": 8030, "caption": "Static comic panels to anime with the HappyWan Comic Grid", "tags": ["HappyWan"], "tools": ["HappyWan"], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2131653898213736448/img/tymdSq9cznRq-MEw.jpg?name=small", "kind": "promo"}, {"id": "x-2131363933915418945", "mode": "ai", "platform": "X", "handle": "@DataChaz", "url": "https://x.com/DataChaz/status/2131363933915418945", "date": "2026-12-11", "views": 506013, "likes": 3065, "caption": "“Best AI video I’ve seen this year”", "tags": ["AI Video"], "tools": [], "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2131363915187806208/img/sNcqI6bWeOdECfI_.jpg?name=small", "kind": "creator"}, {"id": "ig-Dgbj0XvtfpA", "mode": "ai", "platform": "Instagram", "handle": "@aifascinated", "url": "https://www.instagram.com/reel/Dgbj0XvtfpA/", "date": "2026-12-01", "views": 25300000, "likes": 185000, "caption": "“He never saw her again”: AI short about a girlfriend who leaves Earth", "tags": ["AI Video"], "tools": [], "approx": true, "thumb": "https://www.instagram.com/p/Dgbj0XvtfpA/media/?size=m", "igInline": true, "kind": "creator"}, {"id": "ig-DgnSMIhsunN", "mode": "ai", "platform": "Instagram", "handle": "@maren.frames", "url": "https://www.instagram.com/reel/DgnSMIhsunN/", "date": "2026-12-06", "views": 7100000, "likes": 161000, "caption": "“The Ugliest Wedding Dress”: a ’90s rom-com AI short made with Higgsfield", "tags": ["AIFilm", "Higgsfield"], "tools": ["Higgsfield"], "approx": true, "thumb": "https://www.instagram.com/p/DgnSMIhsunN/media/?size=m", "igInline": false, "kind": "creator"}, {"id": "ig-Dg3FWOzqJgB", "mode": "ai", "platform": "Instagram", "handle": "@emilybennettfilm", "url": "https://www.instagram.com/reel/Dg3FWOzqJgB/", "date": "2026-12-12", "views": 3600000, "likes": 20000, "caption": "“Wrong door. Wrong night. Wrong wife.”: a Christmas AI mini-movie", "tags": ["AIFilm"], "tools": [], "approx": true, "thumb": "https://www.instagram.com/p/Dg3FWOzqJgB/media/?size=m", "igInline": false, "kind": "creator"}, {"id": "ig-Dgfbo_gsoQc", "mode": "ai", "platform": "Instagram", "handle": "@xenia.stills", "url": "https://www.instagram.com/reel/Dgfbo_gsoQc/", "date": "2026-12-03", "views": 2600000, "likes": 127000, "caption": "A short story pitched as heartbreaking, made with Dreamina Seed Audio 1.5", "tags": ["AIFilm"], "tools": ["Dreamina"], "approx": true, "thumb": "https://www.instagram.com/p/Dgfbo_gsoQc/media/?size=m", "igInline": true, "kind": "creator"}, {"id": "ig-DgqPVRHORoS", "mode": "ai", "platform": "Instagram", "handle": "@enter.imagination", "url": "https://www.instagram.com/reel/DgqPVRHORoS/", "date": "2026-12-07", "views": 2600000, "likes": 36000, "caption": "“Sarah”, episode 1, The Road: an AI film series", "tags": ["AIFilm"], "tools": [], "approx": true, "thumb": "https://www.instagram.com/p/DgqPVRHORoS/media/?size=m", "igInline": true, "kind": "creator"}, {"id": "ig-Dg4cuaiirj5", "mode": "ai", "platform": "Instagram", "handle": "@vaiyamugamuykul", "url": "https://www.instagram.com/reel/Dg4cuaiirj5/", "date": "2026-12-13", "views": 1100000, "likes": 20000, "caption": "“The Water Planet”: an Interstellar-style look from an ex-DNEG artist", "tags": ["AIFilm"], "tools": [], "approx": true, "thumb": "https://www.instagram.com/p/Dg4cuaiirj5/media/?size=m", "igInline": true, "kind": "creator"}, {"id": "ig-DgfYtJbuKgV", "mode": "ai", "platform": "Instagram", "handle": "@higgsfield.ai", "url": "https://www.instagram.com/reel/DgfYtJbuKgV/", "date": "2026-12-03", "views": 766000, "likes": 12000, "caption": "“We spent over $2,000,000 making one AI movie”: Higgsfield’s free live workshop", "tags": ["Higgsfield"], "tools": ["Higgsfield"], "approx": true, "thumb": "https://www.instagram.com/p/DgfYtJbuKgV/media/?size=m", "igInline": true, "kind": "promo"}, {"id": "ig-Dgykio2iK9n", "mode": "ai", "platform": "Instagram", "handle": "@higgsfield.ai", "url": "https://www.instagram.com/reel/Dgykio2iK9n/", "date": "2026-12-10", "views": 664000, "likes": 4517, "caption": "365 days of unlimited Seedance 2.5 Draft Mode on Higgsfield", "tags": ["Higgsfield", "Seedance"], "tools": ["Higgsfield", "Seedance"], "approx": true, "thumb": "https://www.instagram.com/p/Dgykio2iK9n/media/?size=m", "igInline": true, "kind": "promo"}, {"id": "x-2129254920930967925", "mode": "ads", "platform": "X", "handle": "@CLillstrungNH", "url": "https://x.com/CLillstrungNH/status/2129254920930967925", "date": "2026-12-05", "views": 11500552, "likes": 67070, "caption": "Minnesota Wild’s “check in on those around you” PSA", "brand": "Minnesota Wild", "category": "PSA", "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2128944642628681728/img/y4qj3AkIHXHGBmik.jpg?name=small"}, {"id": "x-2130024822042489008", "mode": "ads", "platform": "X", "handle": "@deathyon69", "url": "https://x.com/deathyon69/status/2130024822042489008", "date": "2026-12-07", "views": 6997205, "likes": 24194, "caption": "Universal Orlando’s Harry Potter spot, shared with a critical take", "brand": "Universal Orlando", "category": "Theme parks", "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2130024019189542912/img/FfAJ7F2wubncqX0L.jpg?name=small"}, {"id": "x-2128683806219477449", "mode": "ads", "platform": "X", "handle": "@bobussyy", "url": "https://x.com/bobussyy/status/2128683806219477449", "date": "2026-12-04", "views": 3347734, "likes": 19156, "caption": "Kim Kardashian answers the SKIMS advent-calendar backlash in a new ad", "brand": "SKIMS", "category": "Fashion", "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2128545147528818688/img/_ddZFHgLyDXUhJML.jpg?name=small"}, {"id": "x-2131821425782591758", "mode": "ads", "platform": "X", "handle": "@theemozilla", "url": "https://x.com/theemozilla/status/2131821425782591758", "date": "2026-12-12", "views": 2924483, "likes": 30462, "caption": "The Big Ten “Maps” commercial, fan-extended to all 68 P4 schools", "brand": "Big Ten", "category": "Sports", "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2131816003168325633/img/WEHTU7D2xEZV7wPo.jpg?name=small"}, {"id": "x-2130666402134561250", "mode": "ads", "platform": "X", "handle": "@WW_Direct", "url": "https://x.com/WW_Direct/status/2130666402134561250", "date": "2026-12-09", "views": 1625254, "likes": 8304, "caption": "TV commercial for HBO’s Harry Potter series, featuring Lionel Messi", "brand": "HBO", "category": "Entertainment", "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2130666353069555712/img/fKrjVjCMxLwzaZD4.jpg?name=small"}, {"id": "x-2129422994493551101", "mode": "ads", "platform": "X", "handle": "@CFBONFOX", "url": "https://x.com/CFBONFOX/status/2129422994493551101", "date": "2026-12-06", "views": 631226, "likes": 4616, "caption": "Guards perform the Big Ten “Maps” commercial song live at the championship", "brand": "Big Ten", "category": "Sports", "approx": false, "thumb": "https://pbs.twimg.com/ext_tw_video_thumb/2129422951178989568/pu/img/78EgnSK20pTLFYiF.jpg?name=small"}, {"id": "x-2130337350941303201", "mode": "ads", "platform": "X", "handle": "@ryanwhitney6", "url": "https://x.com/ryanwhitney6/status/2130337350941303201", "date": "2026-12-08", "views": 504670, "likes": 4419, "caption": "A ’47 Brand commercial that hockey fans are passing around", "brand": "’47 Brand", "category": "Apparel", "approx": false, "thumb": "https://pbs.twimg.com/amplify_video_thumb/2129951373857095680/img/e88C5pSUR7F-hdyQ.jpg?name=small"}, {"id": "ig-DgepsPgs_E-", "mode": "ads", "platform": "Instagram", "handle": "@apple", "url": "https://www.instagram.com/reel/DgepsPgs_E-/", "date": "2026-12-03", "views": 3900000, "likes": 35000, "caption": "Shot on iPhone × Palace: skating at the Royal Albert Hall", "brand": "Apple", "category": "Tech", "approx": true, "thumb": "https://www.instagram.com/p/DgepsPgs_E-/media/?size=m", "igInline": true}, {"id": "ig-DgsfUtOMO1J", "mode": "ads", "platform": "Instagram", "handle": "@apple", "url": "https://www.instagram.com/reel/DgsfUtOMO1J/", "date": "2026-12-08", "views": 3400000, "likes": 66000, "caption": "Shot on iPhone: “Telephoto teleportation”", "brand": "Apple", "category": "Tech", "approx": true, "thumb": "https://www.instagram.com/p/DgsfUtOMO1J/media/?size=m", "igInline": true}, {"id": "ig-DgnBUhNx9G9", "mode": "ads", "platform": "Instagram", "handle": "@apple", "url": "https://www.instagram.com/reel/DgnBUhNx9G9/", "date": "2026-12-06", "views": 2700000, "likes": 16000, "caption": "Shot on iPhone × Palace: core skate", "brand": "Apple", "category": "Tech", "approx": true, "thumb": "https://www.instagram.com/p/DgnBUhNx9G9/media/?size=m", "igInline": true}, {"id": "ig-Dg20w60M4Ki", "mode": "ads", "platform": "Instagram", "handle": "@apple", "url": "https://www.instagram.com/reel/Dg20w60M4Ki/", "date": "2026-12-12", "views": 2500000, "likes": 27000, "caption": "Shot on iPhone: “Shots from the barrel” surf film", "brand": "Apple", "category": "Tech", "approx": true, "thumb": "https://www.instagram.com/p/Dg20w60M4Ki/media/?size=m", "igInline": true}, {"id": "ig-DgnqhyjSLGq", "mode": "ads", "platform": "Instagram", "handle": "@apple", "url": "https://www.instagram.com/reel/DgnqhyjSLGq/", "date": "2026-12-06", "views": 2500000, "likes": 19000, "caption": "Shot on iPhone × Palace: behind the scenes at the Royal Albert Hall", "brand": "Apple", "category": "Tech", "approx": true, "thumb": "https://www.instagram.com/p/DgnqhyjSLGq/media/?size=m", "igInline": true}, {"id": "ig-Dgh3NOQMHC3", "mode": "ads", "platform": "Instagram", "handle": "@apple", "url": "https://www.instagram.com/reel/Dgh3NOQMHC3/", "date": "2026-12-04", "views": 2100000, "likes": 26000, "caption": "Shot on iPhone × Palace: shot in airplane mode", "brand": "Apple", "category": "Tech", "approx": true, "thumb": "https://www.instagram.com/p/Dgh3NOQMHC3/media/?size=m", "igInline": true}, {"id": "ig-DguGoTcofLR", "mode": "ads", "platform": "Instagram", "handle": "@nikefootball", "url": "https://www.instagram.com/reel/DguGoTcofLR/", "date": "2026-12-09", "views": 2000000, "likes": 99000, "caption": "Nike Football: “Made To Misbehave”", "brand": "Nike", "category": "Sportswear", "approx": true, "thumb": "https://www.instagram.com/p/DguGoTcofLR/media/?size=m", "igInline": true}, {"id": "ig-DgignAKyYUA", "mode": "ads", "platform": "Instagram", "handle": "@apple", "url": "https://www.instagram.com/reel/DgignAKyYUA/", "date": "2026-12-04", "views": 2000000, "likes": 40000, "caption": "Shot on iPhone × Palace: a skateboard-wheel race down the Albert Hall", "brand": "Apple", "category": "Tech", "approx": true, "thumb": "https://www.instagram.com/p/DgignAKyYUA/media/?size=m", "igInline": true}, {"id": "ig-DgfnaTsAusK", "mode": "ads", "platform": "Instagram", "handle": "@skims", "url": "https://www.instagram.com/reel/DgfnaTsAusK/", "date": "2026-12-03", "views": 1600000, "likes": 66000, "caption": "The SKIMS Intimates Advent Calendar drop that started the backlash", "brand": "SKIMS", "category": "Fashion", "approx": true, "thumb": "https://www.instagram.com/p/DgfnaTsAusK/media/?size=m", "igInline": false}, {"id": "ig-DgqmMqsOT5U", "mode": "ads", "platform": "Instagram", "handle": "@skims", "url": "https://www.instagram.com/reel/DgqmMqsOT5U/", "date": "2026-12-07", "views": 1400000, "likes": 38000, "caption": "The North Face × SKIMS reflective Digi Camo campaign", "brand": "SKIMS", "category": "Fashion", "approx": true, "thumb": "https://www.instagram.com/p/DgqmMqsOT5U/media/?size=m", "igInline": true}, {"id": "ig-DgsZF5xBAIc", "mode": "ads", "platform": "Instagram", "handle": "@amazon", "url": "https://www.instagram.com/reel/DgsZF5xBAIc/", "date": "2026-12-08", "views": 866000, "likes": 5370, "caption": "Amazon holiday spot: 2 million thank-yous sent in 3 days", "brand": "Amazon", "category": "Retail", "approx": true, "thumb": "https://www.instagram.com/p/DgsZF5xBAIc/media/?size=m", "igInline": true}, {"id": "ig-DgySO5fgcLn", "mode": "ads", "platform": "Instagram", "handle": "@skims", "url": "https://www.instagram.com/reel/DgySO5fgcLn/", "date": "2026-12-10", "views": 755000, "likes": 16000, "caption": "The North Face × SKIMS winter campaign", "brand": "SKIMS", "category": "Fashion", "approx": true, "thumb": "https://www.instagram.com/p/DgySO5fgcLn/media/?size=m", "igInline": true}, {"id": "ig-DgxiMXUO1Gu", "mode": "ads", "platform": "Instagram", "handle": "@serenaneel", "url": "https://www.instagram.com/reel/DgxiMXUO1Gu/", "date": "2026-12-10", "views": 644000, "likes": 37000, "caption": "“Self care stockings”: creator #ad for Amazon Alexa for Shopping", "brand": "Amazon", "category": "Retail", "approx": true, "thumb": "https://www.instagram.com/p/DgxiMXUO1Gu/media/?size=m", "igInline": true}]}</script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n || 0);
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day = (s) => { const [y, m, d] = String(s).split('-').map(Number); return MON[(m || 1) - 1] + ' ' + d; };
+const PAL = { ai: ['#ffd23f','#ff6b4a','#7ad3ff','#b8f36b','#ff9ad5'], ads: ['#7ad3ff','#b8f36b','#ffd23f','#ff9ad5','#ff6b4a'] };
+const AI_TAGS = ['AIFilm', 'AI Video', 'Seedance', 'Higgsfield', 'HappyWan'];
+const PLAY = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l11-6.5z" fill="#fff"/></svg>';
+
+let feed;
+try { feed = JSON.parse($('seed').textContent); } catch (e) { feed = { items: [], digest: {} }; }
+const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+const saved = (() => { try { return JSON.parse(store?.getItem('vr-wall') || '{}'); } catch (e) { return {}; } })();
+const st = { mode: 'ai', plat: 'All', tag: 'All', sort: 'views', q: '', promos: false, ...saved };
+const hh = location.hash.replace('#', '');
+if (hh === 'ai' || hh === 'ads') st.mode = hh;
+const save = () => { try { store?.setItem('vr-wall', JSON.stringify({ mode: st.mode, plat: st.plat, sort: st.sort, promos: st.promos })); } catch (e) {} };
+
+const pool = () => (feed.items || []).filter((i) => i.mode === st.mode && (i.views || 0) >= (feed.minViews || 500000) && (st.mode !== 'ai' || st.promos || i.kind !== 'promo'));
+const promoCount = () => (feed.items || []).filter((i) => i.mode === 'ai' && i.kind === 'promo' && (i.views || 0) >= (feed.minViews || 500000)).length;
+let shown = [];
+const thumbOk = (i) => /^https:\/\/(pbs\.twimg\.com|www\.instagram\.com)\//.test(i.thumb || '');
+const keysOf = (i) => i.mode === 'ai' ? (i.tags || []) : [i.brand || 'Other'];
+
+function renderHead() {
+  const ai = st.mode === 'ai';
+  document.body.classList.toggle('ads', !ai);
+  $('tog').setAttribute('aria-checked', String(!ai));
+  $('tog').setAttribute('aria-label', ai ? 'Show non-AI ads' : 'Show AI video');
+  $('l-ai').classList.toggle('on', ai);
+  $('l-ads').classList.toggle('on', !ai);
+  const all = pool();
+  $('kick').textContent = day(feed.windowStart) + ' – ' + day(feed.windowEnd) + ' · 500K+ views · X and Instagram';
+  $('title').innerHTML = 'Most viral <em>' + (ai ? 'AI video' : 'ads') + '</em>, last 14 days';
+  const total = all.reduce((s, i) => s + (i.views || 0), 0);
+  const xs = all.filter((i) => i.platform === 'X').length;
+  $('figs').innerHTML = [[all.length, 'videos'], [fmt(total), 'combined views'], [xs + ' / ' + (all.length - xs), 'X / Instagram']]
+    .map(([b, s]) => '<div><b>' + esc(b) + '</b><span>' + esc(s) + '</span></div>').join('');
+}
+
+function renderControls() {
+  const all = pool();
+  $('plat').innerHTML = ['All', 'X', 'Instagram'].map((p) => {
+    const n = p === 'All' ? all.length : all.filter((i) => i.platform === p).length;
+    return '<button class="btn" data-p="' + p + '" aria-pressed="' + (st.plat === p) + '">' + (p === 'All' ? 'All platforms' : p) + ' · ' + n + '</button>';
+  }).join('');
+  const keys = st.mode === 'ai' ? AI_TAGS : [];
+  if (st.tag !== 'All' && !keys.includes(st.tag)) st.tag = 'All';
+  $('tags').hidden = st.mode !== 'ai';
+  $('tags').innerHTML = ['All', ...keys].map((k) => {
+    const n = k === 'All' ? all.length : all.filter((i) => keysOf(i).includes(k)).length;
+    return '<button class="btn" data-t="' + esc(k) + '" aria-pressed="' + (st.tag === k) + '">' + esc(k === 'All' ? (st.mode === 'ai' ? 'All tags' : 'All brands') : k) + ' · ' + n + '</button>';
+  }).join('') + (st.mode === 'ai' && promoCount() ? '<span class="vr" aria-hidden="true"></span><button class="btn promo" id="promo" aria-pressed="' + st.promos + '">' + (st.promos ? 'Hide' : 'Show') + ' platform promos · ' + promoCount() + '</button>' : '');
+  $('sort').value = st.sort;
+}
+
+function renderWall() {
+  const q = st.q.trim().toLowerCase();
+  const rows = pool()
+    .filter((i) => st.plat === 'All' || i.platform === st.plat)
+    .filter((i) => st.tag === 'All' || keysOf(i).includes(st.tag))
+    .filter((i) => !q || [i.caption, i.handle, i.brand, i.category, (i.tags || []).join(' '), (i.tools || []).join(' ')].join(' ').toLowerCase().includes(q))
+    .sort(st.sort === 'date' ? (a, b) => String(b.date).localeCompare(String(a.date)) || b.views - a.views
+      : st.sort === 'likes' ? (a, b) => (b.likes || 0) - (a.likes || 0) : (a, b) => b.views - a.views);
+  const [y, m, d] = String(feed.windowEnd).split('-').map(Number);
+  const cut = new Date(y, m - 1, d - 2);
+  const recent = cut.getFullYear() + '-' + String(cut.getMonth() + 1).padStart(2, '0') + '-' + String(cut.getDate()).padStart(2, '0');
+  const pal = PAL[st.mode];
+  $('wall').innerHTML = rows.map((i, n) => {
+    const url = /^https:\/\//.test(i.url || '') ? i.url : '';
+    const labels = (i.mode === 'ai' ? [...new Set([...(i.tags || []), ...(i.tools || [])])] : [i.brand, i.category]).filter(Boolean);
+    const inner =
+      '<div class="tile' + (thumbOk(i) ? ' has' : '') + '" style="background:' + pal[n % pal.length] + '">' +
+        (thumbOk(i) ? '<img class="th" src="' + esc(i.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove(\'has\');this.remove()">' : '') +
+        '<div class="hd"><span class="pf">' + (i.platform === 'Instagram' ? 'IG' : 'X') + '</span><span class="rk">#' + (n + 1) + '</span></div>' +
+        (i.date >= recent ? '<span class="new">NEW</span>' : '') +
+        (i.igInline === false ? '<span class="igo">Plays on Instagram only</span>' : '') +
+        '<div class="play">' + PLAY + '</div>' +
+        '<div class="vw">' + esc(fmt(i.views)) + '<small>views' + (i.likes ? ' · ' + esc(fmt(i.likes)) + ' likes' : '') + '</small></div>' +
+      '</div>' +
+      '<div class="who">' + esc(i.handle) + '<span>' + esc(day(i.date)) + '</span></div>' +
+      '<p class="cap">' + esc(i.caption) + '</p>' +
+      '<div class="tg">' + labels.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div>';
+    return '<li class="card"><button class="open" data-i="' + n + '" aria-label="' + esc('Play ' + i.handle + ', ' + fmt(i.views) + ' views') + '">' + inner + '</button></li>';
+  }).join('');
+  $('empty').hidden = rows.length > 0;
+  shown = rows;
+}
+
+function renderShare() {
+  const g = {};
+  pool().forEach((i) => keysOf(i).forEach((k) => { g[k] = (g[k] || 0) + (i.views || 0); }));
+  const rows = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const max = rows.length ? rows[0][1] : 1;
+  $('share').innerHTML = '<strong>' + (st.mode === 'ai' ? 'Views by tag' : 'Views by brand') + '</strong>' +
+    rows.map(([k, v]) => '<div><i style="width:' + Math.max(6, Math.round(v / max * 120)) + 'px"></i>' + esc(k) + ' <em>' + esc(fmt(v)) + '</em></div>').join('');
+}
+
+function renderTakeaways() {
+  const dg = (feed.digest || {})[st.mode] || {};
+  $('lead').textContent = dg.headline || '';
+  $('takeaways').innerHTML = (dg.notes || []).map(([t, b]) => '<li><b>' + esc(t) + '</b>' + esc(b) + '</li>').join('');
+  const t = feed.updatedAt ? new Date(feed.updatedAt) : null;
+  $('fresh').textContent = 'Collected by Claude browsing X search and Instagram tag and profile pages' + (t && !isNaN(t) ? ' · updated ' + t.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '') + '.';
+}
+
+function render() { renderHead(); renderControls(); renderWall(); renderShare(); renderTakeaways(); }
+
+function setMode(mo) { if (mo === st.mode) return; st.mode = mo; st.tag = 'All'; try { history.replaceState(null, '', '#' + mo); } catch (e) {} save(); render(); }
+$('tog').addEventListener('click', () => setMode(st.mode === 'ai' ? 'ads' : 'ai'));
+$('l-ai').addEventListener('click', () => setMode('ai'));
+$('l-ads').addEventListener('click', () => setMode('ads'));
+$('plat').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; st.plat = b.dataset.p; save(); renderControls(); renderWall(); });
+$('tags').addEventListener('click', (e) => {
+  if (e.target.closest('#promo')) { st.promos = !st.promos; save(); render(); return; }
+  const b = e.target.closest('[data-t]'); if (!b) return; st.tag = b.dataset.t; renderControls(); renderWall(); });
+$('sort').addEventListener('change', (e) => { st.sort = e.target.value; save(); renderWall(); });
+$('q').addEventListener('input', (e) => { st.q = e.target.value; renderWall(); });
+window.addEventListener('hashchange', () => { const mo = location.hash.replace('#', ''); if (mo === 'ai' || mo === 'ads') setMode(mo); });
+
+let cur = -1, lastFocus = null;
+function embedFor(i) {
+  const u = String(i.url || '');
+  if (i.platform === 'X') { const m = u.match(/status\/(\d+)/); return m ? { src: 'https://platform.twitter.com/embed/Tweet.html?id=' + m[1] + '&theme=dark&dnt=true&hideThread=true', w: 'min(550px,92vw)', h: 'min(78vh,760px)' } : null; }
+  const m = u.match(/instagram\.com\/(?:reel|p)\/([A-Za-z0-9_-]+)/);
+  if (i.igInline === false) return null;
+  return m ? { src: 'https://www.instagram.com/p/' + m[1] + '/embed/', w: 'min(420px,92vw)', h: 'min(86vh,860px)' } : null;
+}
+function play(n) {
+  if (n < 0 || n >= shown.length) return;
+  cur = n; const i = shown[n]; const e = embedFor(i);
+  if (e) {
+    const f = document.createElement('iframe');
+    f.src = e.src; f.style.width = e.w; f.style.height = e.h;
+    f.title = 'Video by ' + i.handle;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    $('stage').replaceChildren(f);
+  } else {
+    const box = document.createElement('div'); box.className = 'igonly';
+    if (thumbOk(i)) { const im = document.createElement('img'); im.src = i.thumb; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); box.appendChild(im); }
+    const msg = document.createElement('div'); msg.className = 'igmsg';
+    const p = document.createElement('p'); p.textContent = 'Instagram doesn\u2019t let this reel play outside Instagram, so it can\u2019t play here.';
+    const b = document.createElement('button'); b.textContent = 'Watch in a pop-up window';
+    b.addEventListener('click', () => { if (/^https:\/\//.test(i.url || '')) window.open(i.url, 'vr-ig', 'popup,width=440,height=860'); });
+    msg.append(p, b); box.appendChild(msg);
+    $('stage').replaceChildren(box);
+  }
+  $('p-rank').textContent = '#' + (n + 1) + ' of ' + shown.length + ' · ' + i.platform + ' · ' + day(i.date);
+  $('p-who').textContent = i.handle;
+  $('p-views').innerHTML = esc(fmt(i.views)) + '<small>views' + (i.likes ? ' · ' + esc(fmt(i.likes)) + ' likes' : '') + '</small>';
+  $('p-cap').textContent = i.caption || '';
+  const labels = (i.mode === 'ai' ? [...new Set([...(i.tags || []), ...(i.tools || [])])] : [i.brand, i.category]).filter(Boolean);
+  $('p-tags').innerHTML = labels.map((t) => '<span>' + esc(t) + '</span>').join('');
+  const link = $('p-link'); if (/^https:\/\//.test(i.url || '')) link.href = i.url;
+  $('prev').disabled = n === 0; $('next').disabled = n === shown.length - 1;
+  if (!$('pl').classList.contains('open')) { lastFocus = document.activeElement; $('pl').classList.add('open'); document.body.style.overflow = 'hidden'; $('close').focus(); }
+}
+function closePlayer() { $('pl').classList.remove('open'); $('stage').replaceChildren(); document.body.style.overflow = ''; cur = -1; if (lastFocus) lastFocus.focus(); }
+$('wall').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) play(Number(b.dataset.i)); });
+$('prev').addEventListener('click', () => play(cur - 1));
+$('next').addEventListener('click', () => play(cur + 1));
+$('close').addEventListener('click', closePlayer);
+$('pl').addEventListener('click', (e) => { if (e.target === $('pl')) closePlayer(); });
+document.addEventListener('keydown', (e) => { if (cur < 0) return; if (e.key === 'Escape') closePlayer(); else if (e.key === 'ArrowRight') play(cur + 1); else if (e.key === 'ArrowLeft') play(cur - 1); });
+
+render();
+
+}
+</script>
+</body>
+</html>
